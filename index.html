@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tungsten from space</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b0d16;color:#fff3dc;font:16px/1.45 system-ui,sans-serif;display:grid;justify-items:center;gap:12px;padding:14px}canvas{height:min(76vh,1000px);max-width:96vw;border-radius:14px;background:#000}.bar{display:flex;gap:12px;align-items:center;width:min(560px,96vw)}button,select{font:700 16px system-ui;padding:10px 16px;border:0;border-radius:10px;background:#ffd34d;color:#1b120c;min-height:44px}input{flex:1;accent-color:#ffd34d}p{margin:0;max-width:560px;text-align:center}a{color:#ffd34d}</style></head>
+<body><canvas id="c"></canvas><div class="bar"><button id="play">Play</button><input id="t" type="range" min="0" max="34.8" step="0.01" value="19" aria-label="Time"><select id="q" aria-label="Quality"><option value="270">Light</option><option value="405">Normal</option><option value="720">Heavy</option></select></div>
+<p id="s">Loading: your graphics card is reading the code...</p><p>No 3D models, no video. Every pixel is math. <a href="https://github.com/noob-to-noob/tungsten-from-space">See the code</a></p>
+<script type="module">
+const $=i=>document.getElementById(i),P=new URLSearchParams(location.search),q=P.get('w')||'270';$('q').value=q;
+if(!P.get('w')){P.set('w',q);P.set('h',Math.round(q*16/9/2)*2);P.set('n','1');history.replaceState(0,'','?'+P)}
+$('q').onchange=()=>{const w=$('q').value;location.search='?w='+w+'&h='+Math.round(w*16/9/2)*2+'&n=1'};
+let on=false,last=0,t=+$('t').value,busy=false;
+try{await import('./src/main.js')}catch(e){$('s').textContent='This page needs WebGL2 and a graphics card. Watch the video instead.';throw e}
+const show=n=>{setN(n);frame(t,0,30)},still=()=>{setTimeout(()=>{if(!on)show(12)},60)};
+$('s').textContent='Press Play, or drag the slider. When it stops, the picture gets cleaner.';show(1);still();
+$('t').oninput=()=>{t=+$('t').value;if(!on){show(1);still()}};
+$('play').onclick=()=>{on=!on;$('play').textContent=on?'Stop':'Play';last=performance.now();if(on)requestAnimationFrame(go);else still()};
+function go(n){if(!on)return;t+=Math.min(.25,(n-last)/1000);last=n;if(t>34.8)t=0;$('t').value=t;show(1);requestAnimationFrame(go)}
+</script></body></html>
